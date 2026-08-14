@@ -63,12 +63,23 @@ html, body {
 
 /* --- ana ızgara --------------------------------------------------------- */
 .grid {
+  position: relative; /* #matchLayer buna göre konumlanıyor */
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr 210px;
   gap: 1px;
   background: var(--line);
   min-height: 0;
+}
+
+/* Eşleşme çizgileri iki panelin arasından geçtiği için katman ızgaranın tamamını
+   kaplar; noktaların yeri her görüntünün kendi kutusundan hesaplanır. Mutlak
+   konumlu olduğu için ızgarada kolon tüketmez. */
+#matchLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
 }
 
 .panel {
@@ -117,17 +128,6 @@ html, body {
   object-fit: contain;
 }
 
-/* Görüntü .stage içinde ortalanıyor ve etrafında boşluk kalabiliyor. Mutlak konumlu
-   bir grid çocuğu varsayılan olarak sol üste oturur, o yüzden overlay'i de açıkça
-   ortalıyoruz -- yoksa artılar görüntüden kayar. */
-#overlay {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
 .note {
   margin: 8px 0 0;
   font-size: 11px;
@@ -148,6 +148,15 @@ html, body {
 }
 
 .dash { width: 14px; height: 0; border-radius: 0; border-width: 2px 0 0; }
+
+/* çizgi rengi güvene göre değişiyor; efsane bunu skala olarak gösterir */
+.dash.grad {
+  width: 30px;
+  height: 2px;
+  border: 0;
+  background: linear-gradient(90deg, hsl(25, 90%, 62%), hsl(170, 90%, 62%));
+}
+
 .key.gt { color: var(--gt); }
 .key.pred { color: var(--pred); }
 .key.fp { color: var(--accent); }

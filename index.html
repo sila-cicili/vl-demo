@@ -21,9 +21,10 @@
       </div>
       <div class="stage">
         <img id="queryImg" alt="drone karesi" />
-        <canvas id="overlay"></canvas>
       </div>
-      <p class="note">Sarı işaretler SuperGlue'nun ortofotoyla eşleştirdiği noktalar.</p>
+      <p class="note legend">
+        <span class="key match"><span class="dash grad"></span><span>SuperGlue eşleşmesi (renk = güven)</span></span>
+      </p>
     </section>
 
     <section class="panel">
@@ -45,6 +46,10 @@
       <div class="panel-head"><span>Kareler</span><small id="frameCount"></small></div>
       <ul id="frameList" class="list"></ul>
     </aside>
+
+    <!-- Eşleşme çizgileri iki paneli birleştiriyor; katman bilerek ızgaranın çocuğu
+         (panelin içinde olsa .stage'in overflow:hidden'ı çizgiyi kesip atardı). -->
+    <canvas id="matchLayer"></canvas>
   </main>
 
   <footer class="bar controls">

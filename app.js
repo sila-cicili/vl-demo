@@ -13,9 +13,10 @@
     loading: document.getElementById('loading'),
     title: document.getElementById('title'),
     summary: document.getElementById('summary'),
+    grid: document.querySelector('.grid'),
     queryImg: document.getElementById('queryImg'),
     tileImg: document.getElementById('tileImg'),
-    overlay: document.getElementById('overlay'),
+    matchLayer: document.getElementById('matchLayer'),
     queryMeta: document.getElementById('queryMeta'),
     tileMeta: document.getElementById('tileMeta'),
     list: document.getElementById('frameList'),
@@ -44,30 +45,69 @@
     return Math.max(0, Math.min(frames.length - 1, i));
   }
 
-  function drawCrosses(frame) {
-    var img = els.queryImg;
-    var canvas = els.overlay;
-    var w = img.clientWidth;
-    var h = img.clientHeight;
-    if (!w || !h) return;
+  var DOT_R = 2.2;
+  var TAU = Math.PI * 2;
+
+  /* Güven 0.5 (matcher'ın alt sınırı) turuncu, 1.0 camgöbeği. Aynı skala
+     styles.css'teki .dash.grad ile eşleşiyor. */
+  function matchColour(conf) {
+    var t = Math.max(0, Math.min(1, ((conf == null ? 1 : conf) - 0.5) * 2));
+    return 'hsla(' + Math.round(25 + t * 145) + ', 90%, 62%, 0.5)';
+  }
+
+  /* Görüntünün ızgaraya göre kutusu. max-width/max-height ile küçültülen bir <img>
+     elemanının kendi kutusu gösterilen alana eşittir, o yüzden rect doğrudan
+     kullanılabilir. Görüntü yüklenmediyse null döner -- çizim atlanır. */
+  function imageBox(img, origin) {
+    if (!img.complete || !img.clientWidth || img.style.visibility === 'hidden') return null;
+    var r = img.getBoundingClientRect();
+    return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+  }
+
+  function addDot(ctx, x, y) {
+    ctx.moveTo(x + DOT_R, y);
+    ctx.arc(x, y, DOT_R, 0, TAU);
+  }
+
+  function drawMatches(frame) {
+    var canvas = els.matchLayer;
+    var origin = els.grid.getBoundingClientRect();
+    if (!origin.width || !origin.height) return;
 
     var dpr = window.devicePixelRatio || 1;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.style.width = origin.width + 'px';
+    canvas.style.height = origin.height + 'px';
+    canvas.width = Math.round(origin.width * dpr);
+    canvas.height = Math.round(origin.height * dpr);
 
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255, 211, 90, 0.9)';
-    ctx.lineWidth = 1.5;
+    ctx.clearRect(0, 0, origin.width, origin.height);
+
+    var query = frame && imageBox(els.queryImg, origin);
+    if (!query) return;
+    var tile = imageBox(els.tileImg, origin);
+    var pairs = frame.matches || [];
+
+    // Çizgiler önce: uç noktalar üstte kalsın diye ayrı geçişte çiziliyor.
+    if (tile) {
+      ctx.lineWidth = 1;
+      pairs.forEach(function (p) {
+        ctx.strokeStyle = matchColour(p[4]);
+        ctx.beginPath();
+        ctx.moveTo(query.x + p[0] * query.w, query.y + p[1] * query.h);
+        ctx.lineTo(tile.x + p[2] * tile.w, tile.y + p[3] * tile.h);
+        ctx.stroke();
+      });
+    }
+
+    ctx.fillStyle = 'rgba(255, 211, 90, 0.95)';
     ctx.beginPath();
-    (frame.crosses || []).forEach(function (l) {
-      ctx.moveTo(l[0] * w, l[1] * h);
-      ctx.lineTo(l[2] * w, l[3] * h);
+    pairs.forEach(function (p) {
+      addDot(ctx, query.x + p[0] * query.w, query.y + p[1] * query.h);
+      if (tile) addDot(ctx, tile.x + p[2] * tile.w, tile.y + p[3] * tile.h);
     });
-    ctx.stroke();
+    ctx.fill();
   }
 
   function show(i) {
@@ -92,8 +132,9 @@
     els.range.value = current;
 
     // Aynı kare tekrar gösterilirse src değişmez ve 'load' tetiklenmez; önbellekten
-    // gelen görüntüde de olay gelmeyebilir. Hazırsa artıları doğrudan çiziyoruz.
-    if (els.queryImg.complete) drawCrosses(f);
+    // gelen görüntüde de olay gelmeyebilir. Burada çizmek hem o durumu kapatıyor hem
+    // de yeni görüntüler yüklenirken eski kareye ait çizgileri siliyor.
+    drawMatches(f);
 
     Array.prototype.forEach.call(els.list.children, function (li, k) {
       var selected = k === current;
@@ -102,7 +143,7 @@
     });
 
     try {
-      // crosses dizisi 120 elemanlı ve dışarıya faydası yok -- sadece özet gönderilir
+      // matches dizisi 50 elemanlı ve dışarıya faydası yok -- sadece özet gönderilir
       var props = {};
       ['name', 'photo', 'error_m', 'num_matches', 'num_inliers', 'tile',
         'yaw', 'altitude', 'gt', 'pred'].forEach(function (k) { props[k] = f[k]; });
@@ -164,8 +205,11 @@
 
   els.range.addEventListener('input', function (e) { stop(); show(Number(e.target.value)); });
   els.playBtn.addEventListener('click', togglePlay);
-  els.queryImg.addEventListener('load', function () { drawCrosses(frames[current]); });
-  window.addEventListener('resize', function () { drawCrosses(frames[current]); });
+  // İki görüntü bağımsız yükleniyor; hangisi gelirse katman yeniden çizilir.
+  function redraw() { drawMatches(frames[current]); }
+  els.queryImg.addEventListener('load', redraw);
+  els.tileImg.addEventListener('load', redraw);
+  window.addEventListener('resize', redraw);
 
   window.addEventListener('keydown', function (e) {
     // slider odaktayken okları kendisi işliyor; iki kez ilerlemesin
