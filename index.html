@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Görsel Lokalizasyon</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <h1 id="title">Görsel Lokalizasyon</h1>
+    <div class="summary" id="summary"></div>
+  </header>
+
+  <main class="grid">
+    <section class="panel">
+      <div class="panel-head">
+        <span>Sorgu karesi</span>
+        <small id="queryMeta"></small>
+      </div>
+      <div class="stage">
+        <img id="queryImg" alt="drone karesi" />
+        <canvas id="overlay"></canvas>
+      </div>
+      <p class="note">Sarı işaretler SuperGlue'nun ortofotoyla eşleştirdiği noktalar.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span>Eşleşen ortofoto karosu</span>
+        <small id="tileMeta"></small>
+      </div>
+      <div class="stage">
+        <img id="tileImg" alt="eşleşen ortofoto karosu" />
+      </div>
+      <p class="note legend">
+        <span class="key gt"><span class="dot"></span><span>GT</span></span>
+        <span class="key pred"><span class="dot"></span><span>tahmin</span></span>
+        <span class="key fp"><span class="dash"></span><span>kare ayak izi</span></span>
+      </p>
+    </section>
+
+    <aside class="panel side">
+      <div class="panel-head"><span>Kareler</span><small id="frameCount"></small></div>
+      <ul id="frameList" class="list"></ul>
+    </aside>
+  </main>
+
+  <footer class="bar controls">
+    <button id="playBtn" class="btn" aria-label="oynat">▶</button>
+    <input id="range" type="range" min="0" max="0" value="0" aria-label="kare" />
+    <dl class="readout">
+      <div><dt>Hata</dt><dd id="errVal">—</dd></div>
+      <div><dt>Eşleşme</dt><dd id="matchVal">—</dd></div>
+      <div><dt>Inlier</dt><dd id="inlierVal">—</dd></div>
+      <div><dt>Yükseklik</dt><dd id="altVal">—</dd></div>
+    </dl>
+  </footer>
+</div>
+
+<p id="loading" class="loading">yükleniyor…</p>
+<script src="app.js"></script>
+</body>
+</html>
