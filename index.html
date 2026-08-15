@@ -11,6 +11,10 @@
   <header class="bar">
     <h1 id="title">Görsel Lokalizasyon</h1>
     <div class="summary" id="summary"></div>
+    <!-- Aynı klasördeki tam telemetri tablosu; Dashboards'a ayrıca gömülebilsin diye
+         bağımsız bir sayfa. Seçili kare sorgu dizesiyle taşınır. -->
+    <a class="link" id="telemetryLink" href="telemetry.html" target="_blank"
+       rel="noopener">Telemetri ↗</a>
   </header>
 
   <main class="grid">
@@ -60,6 +64,14 @@
       <div><dt>Eşleşme</dt><dd id="matchVal">—</dd></div>
       <div><dt>Inlier</dt><dd id="inlierVal">—</dd></div>
       <div><dt>Yükseklik</dt><dd id="altVal">—</dd></div>
+      <div class="telemetry-head"><dt>Telemetri</dt><dd id="timeVal">—</dd></div>
+      <div><dt>Lat</dt><dd id="latVal">—</dd></div>
+      <div><dt>Lon</dt><dd id="lonVal">—</dd></div>
+      <div><dt>Hız</dt><dd id="speedVal">—</dd></div>
+      <div><dt>Yön</dt><dd id="headingVal">—</dd></div>
+      <div><dt>Roll</dt><dd id="rollVal">—</dd></div>
+      <div><dt>Pitch</dt><dd id="pitchVal">—</dd></div>
+      <div><dt>Pil</dt><dd id="battVal">—</dd></div>
     </dl>
   </footer>
 </div>

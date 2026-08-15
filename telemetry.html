@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Telemetri — Görsel Lokalizasyon</title>
+<!-- Ana sayfayla aynı stil sayfası: renkler, çubuklar ve tipografi tek yerden gelir.
+     Bu sayfaya özgü olanlar (tablo, seçim kutusu) aşağıda. -->
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--line);
+  }
+
+  .now {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 1px;
+    background: var(--line);
+  }
+
+  .cell { background: var(--bg); padding: 7px 10px; }
+  .cell dt {
+    margin: 0 0 2px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cell dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell dd.dim { color: var(--muted); font-weight: 400; }
+
+  /* Tablo kendi içinde kayar, başlık satırı yapışık kalır -- 300 satırda
+     hangi kolona baktığını kaybetmemek için. */
+  .table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--bg); }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+
+  th, td {
+    padding: 3px 10px;
+    text-align: right;
+    font-size: 11px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 9.5px;
+  }
+
+  tbody tr { cursor: pointer; color: var(--muted); }
+  tbody tr:hover { background: var(--panel); color: var(--text); }
+  tbody tr[aria-selected="true"] {
+    background: #17324a;
+    color: var(--text);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <h1>Telemetri</h1>
+    <div class="summary" id="summary"></div>
+    <button id="playBtn" class="btn" aria-label="oynat">▶</button>
+    <button id="exportCsv" class="link" type="button">CSV indir</button>
+    <a class="link" id="viewerLink" href="index.html">Eşleştirme ↗</a>
+  </header>
+
+  <div class="wrap">
+    <dl class="now" id="now"></dl>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<p id="loading" class="loading">yükleniyor…</p>
+<script src="telemetry.js"></script>
+</body>
+</html>

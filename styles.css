@@ -17,15 +17,20 @@
 html, body {
   margin: 0;
   height: 100%;
+  overflow: hidden; /* tek ekrana sığan düzen; kaydırma yalnızca kare listesinde */
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.45 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  font: 12.5px/1.4 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
+/* Yükseklik zincirinin tamamı sabit: app -> grid -> panel -> liste. Zincir bir
+   yerde kopar (min-height:100% ya da eksik min-height:0) ise liste alt çubuğu
+   aşağı iter; onun yerine kendi içinde kaydırması gerekiyor. */
 .app {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 /* [hidden] UA kuralıdır; yukarıdaki display:flex onu ezer. Veri gelene kadar
@@ -38,15 +43,16 @@ html, body {
 .bar {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 10px 16px;
+  gap: 12px;
+  flex: none;
+  padding: 7px 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 
 .bar h1 {
   margin: 0;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -55,21 +61,37 @@ html, body {
 .summary {
   margin-left: auto;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .summary b { color: var(--text); font-weight: 600; }
 
+/* Üst çubuktaki telemetri bağlantısı. margin-left:auto .summary'de olduğu için
+   burada yok -- ikisi sağda yan yana durur. */
+.link {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 11px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover { background: #21262d; border-color: #3d4757; }
+
 /* --- ana ızgara --------------------------------------------------------- */
 .grid {
   position: relative; /* #matchLayer buna göre konumlanıyor */
-  flex: 1;
+  flex: 1 1 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr 210px;
+  grid-template-columns: 1fr 1fr 176px;
   gap: 1px;
   background: var(--line);
   min-height: 0;
+  overflow: hidden;
 }
 
 /* Eşleşme çizgileri iki panelin arasından geçtiği için katman ızgaranın tamamını
@@ -87,15 +109,18 @@ html, body {
   flex-direction: column;
   background: var(--bg);
   min-width: 0;
-  padding: 10px 12px 12px;
+  min-height: 0; /* grid hücresinin içeriğe göre büyümesini engeller */
+  overflow: hidden;
+  padding: 7px 9px 8px;
 }
 
 .panel-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 8px;
-  font-size: 12px;
+  flex: none;
+  margin-bottom: 6px;
+  font-size: 10.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
@@ -111,10 +136,10 @@ html, body {
 
 .stage {
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
   display: grid;
   place-items: center;
-  min-height: 180px;
+  min-height: 0; /* görüntü alanı boy sıkışınca küçülsün, taşırmasın */
   background: #05070a;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -129,12 +154,13 @@ html, body {
 }
 
 .note {
-  margin: 8px 0 0;
-  font-size: 11px;
+  margin: 6px 0 0;
+  flex: none;
+  font-size: 10px;
   color: var(--muted);
 }
 
-.legend { display: flex; align-items: center; gap: 14px; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 
 /* her giriş kendi kutusunda: işaret ile etiketi birbirine yakın, girişler arası uzak */
 .key { display: inline-flex; align-items: center; gap: 5px; }
@@ -163,15 +189,19 @@ html, body {
 .key span:last-child { color: var(--muted); }
 
 /* --- kare listesi ------------------------------------------------------- */
-.side { padding-right: 6px; }
+.side { padding-right: 4px; }
 
+/* Liste, kalan dikey alanın tamamını kaplar ve alt çubuğun (oynatıcı) hemen
+   üstünde biter. Yükseklik sınırı bilerek yok: max-height verilirse ekran
+   büyüdükçe altta boşluk kalır. min-height:0 olmadan flex çocuk kaydırmaz. */
 .list {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
   overflow-y: auto;
-  max-height: 60vh;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 
@@ -179,10 +209,10 @@ html, body {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px;
-  border-radius: 4px;
+  padding: 3px 6px;
+  border-radius: 3px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -198,11 +228,11 @@ html, body {
 .list .err { color: var(--warn); }
 
 /* --- kontroller --------------------------------------------------------- */
-.controls { border-bottom: 0; border-top: 1px solid var(--line); }
+.controls { border-bottom: 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 
 .btn {
-  width: 34px;
-  height: 30px;
+  width: 30px;
+  height: 26px;
   flex: none;
   background: #21262d;
   color: var(--text);
@@ -216,26 +246,42 @@ html, body {
 
 #range { flex: 1; min-width: 80px; accent-color: var(--accent); }
 
+/* Telemetri alanlarıyla birlikte 12 kalem olabiliyor; sarmalayıp taşmasını
+   önlüyoruz, alt çubuk gerekirse iki satıra çıkar. */
 .readout {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
   margin: 0;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .readout dt {
-  font-size: 10px;
+  font-size: 9px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .readout dd {
   margin: 0;
-  font-size: 15px;
+  font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+
+/* index.html'deki "Telemetri" ayıracı: değeri yok, yalnızca grup başlığı. */
+.readout .telemetry-head {
+  align-self: stretch;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.readout .telemetry-head dt { color: var(--accent); }
 
 /* --- dar iframe: kolonlar üst üste ------------------------------------- */
 @media (max-width: 860px) {

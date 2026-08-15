@@ -26,7 +26,16 @@
     errVal: document.getElementById('errVal'),
     matchVal: document.getElementById('matchVal'),
     inlierVal: document.getElementById('inlierVal'),
-    altVal: document.getElementById('altVal')
+    altVal: document.getElementById('altVal'),
+    telemetryLink: document.getElementById('telemetryLink'),
+    timeVal: document.getElementById('timeVal'),
+    latVal: document.getElementById('latVal'),
+    lonVal: document.getElementById('lonVal'),
+    speedVal: document.getElementById('speedVal'),
+    headingVal: document.getElementById('headingVal'),
+    rollVal: document.getElementById('rollVal'),
+    pitchVal: document.getElementById('pitchVal'),
+    battVal: document.getElementById('battVal')
   };
 
   var frames = [];
@@ -110,6 +119,32 @@
     ctx.fill();
   }
 
+  /* Alt çubuktaki telemetri kalemleri. Her alan tek bir yerde yazılıyor: veri
+     yoksa da '—' buradan geliyor, böylece önceki karenin değeri ekranda kalmıyor. */
+  var TELEMETRY_FIELDS = [
+    ['timeVal', 'timestamp', function (v) { return new Date(v * 1000).toISOString().slice(11, 19); }],
+    ['latVal', 'lat', function (v) { return v.toFixed(5); }],
+    ['lonVal', 'lon', function (v) { return v.toFixed(5); }],
+    ['speedVal', 'speed', function (v) { return v.toFixed(1) + ' m/s'; }],
+    ['headingVal', 'heading', function (v) { return v.toFixed(0) + '°'; }],
+    ['rollVal', 'roll', function (v) { return v.toFixed(1) + '°'; }],
+    ['pitchVal', 'pitch', function (v) { return v.toFixed(1) + '°'; }],
+    ['battVal', 'battery', function (v) { return v.toFixed(0) + ' %'; }]
+  ];
+
+  function showTelemetry(f) {
+    var t = f.telemetry || {};
+    TELEMETRY_FIELDS.forEach(function (field) {
+      var el = els[field[0]];
+      var value = t[field[1]];
+      if (el) el.textContent = typeof value === 'number' ? field[2](value) : '—';
+    });
+    // Yükseklik telemetriden gelirse o tercih edilir; yoksa kareden hesaplanan irtifa.
+    var alt = typeof t.altitude === 'number' ? t.altitude : f.altitude;
+    els.altVal.textContent = typeof alt === 'number' ? alt.toFixed(1) + ' m' : '—';
+    if (els.telemetryLink) els.telemetryLink.href = 'telemetry.html?frame=' + current;
+  }
+
   function show(i) {
     current = clamp(i);
     var f = frames[current];
@@ -128,8 +163,8 @@
     els.errVal.textContent = f.error_m.toFixed(2) + ' m';
     els.matchVal.textContent = f.num_matches;
     els.inlierVal.textContent = f.num_inliers;
-    els.altVal.textContent = f.altitude + ' m';
     els.range.value = current;
+    showTelemetry(f);
 
     // Aynı kare tekrar gösterilirse src değişmez ve 'load' tetiklenmez; önbellekten
     // gelen görüntüde de olay gelmeyebilir. Burada çizmek hem o durumu kapatıyor hem
